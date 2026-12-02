@@ -1,0 +1,41 @@
+CREATE TABLE IF NOT EXISTS users (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    username VARCHAR(30) NOT NULL,
+    email VARCHAR(190) NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    role ENUM('landlord', 'admin') NOT NULL DEFAULT 'landlord',
+    name VARCHAR(120) NOT NULL,
+    phone VARCHAR(40) NOT NULL,
+    location VARCHAR(120) NOT NULL DEFAULT 'Buea, Cameroon',
+    bio VARCHAR(400) NOT NULL DEFAULT '',
+    linkedin VARCHAR(2048) NOT NULL DEFAULT '',
+    facebook VARCHAR(2048) NOT NULL DEFAULT '',
+    website VARCHAR(2048) NOT NULL DEFAULT '',
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_users_username (username),
+    UNIQUE KEY uq_users_email (email)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS property_requests (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    user_id BIGINT UNSIGNED NOT NULL,
+    property_name VARCHAR(120) NOT NULL DEFAULT '',
+    area VARCHAR(100) NOT NULL,
+    units INT UNSIGNED NULL,
+    description TEXT NOT NULL,
+    needs VARCHAR(1000) NOT NULL DEFAULT '',
+    fee_cfa INT UNSIGNED NOT NULL DEFAULT 15000,
+    payment_method ENUM('MTN Mobile Money', 'Orange Money', 'Bank transfer', 'Cash') NOT NULL,
+    payment_reference VARCHAR(120) NOT NULL,
+    payment_status ENUM('pending', 'verified') NOT NULL DEFAULT 'pending',
+    status ENUM('pending_verification', 'verified', 'submitted') NOT NULL DEFAULT 'pending_verification',
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    verified_at TIMESTAMP NULL DEFAULT NULL,
+    submitted_at TIMESTAMP NULL DEFAULT NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_property_requests_payment_reference (payment_reference),
+    KEY idx_property_requests_user (user_id, id),
+    KEY idx_property_requests_status (status, payment_status),
+    CONSTRAINT fk_property_requests_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
